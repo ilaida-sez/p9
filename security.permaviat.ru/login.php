@@ -1,17 +1,22 @@
 <?php
-	session_start();
-	include("./settings/connect_datebase.php");
-	
-	if (isset($_SESSION['user'])) {
-		if($_SESSION['user'] != -1) {
-			
-			$user_query = $mysqli->query("SELECT * FROM `users` WHERE `id` = ".$_SESSION['user']);
-			while($user_read = $user_query->fetch_row()) {
-				if($user_read[3] == 0) header("Location: user.php");
-				else if($user_read[3] == 1) header("Location: admin.php");
-			}
-		}
- 	}
+session_start();
+
+if(isset($_SESSION['token']) && !empty($_SESSION['token'])) {
+    $token = $_SESSION['token'];
+    $token_parts = explode('.', $token);
+    
+    if(count($token_parts) === 3) {
+        $payload = json_decode(base64_decode($token_parts[1]), true);
+        $role = $payload['role'] ?? 0;
+        
+        if($role == 1) {
+            header("Location: admin.php");
+        } else {
+            header("Location: user.php");
+        }
+        exit;
+    }
+}
 ?>
 <html>
 	<head> 
